@@ -1,0 +1,211 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskType {
+  ASSIGNMENT
+  TASK
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  SUBMITTED
+  VERIFIED
+}
+
+enum SubmissionStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum NotificationType {
+  DUE_TODAY
+  OVERDUE
+  STREAK
+  GROUP_VERIFICATION
+  REWARD
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  passwordHash  String
+  name          String
+  avatarUrl     String?
+  bio           String?
+  totalPoints   Int             @default(0)
+  streakCount   Int             @default(0)
+  longestStreak Int             @default(0)
+  lastActiveAt  DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  goal          Goal?
+  tasks         Task[]          @relation("CreatedTasks")
+  submissions   Submission[]
+  verifications Verification[]
+  reactions     Reaction[]
+  memberships   GroupMember[]
+  redemptions   Redemption[]
+  notifications Notification[]
+}
+
+model Goal {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  targetStreak          Int      @default(7)
+  weeklyAssignmentsGoal Int      @default(5)
+  weeklyStudyHoursGoal  Int      @default(12)
+  focusLabel            String   @default("Stay on top of weekly submissions")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Group {
+  id          String        @id @default(cuid())
+  name        String
+  course      String
+  inviteCode  String        @unique
+  description String?
+  heroColor   String        @default("#FD9A4A")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  memberships GroupMember[]
+  tasks       Task[]
+  submissions Submission[]
+}
+
+model GroupMember {
+  id        String   @id @default(cuid())
+  groupId   String
+  userId    String
+  role      String   @default("member")
+  createdAt DateTime @default(now())
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  dueDate     DateTime
+  priority    Priority     @default(MEDIUM)
+  type        TaskType     @default(ASSIGNMENT)
+  status      TaskStatus   @default(TODO)
+  pointsValue Int          @default(30)
+  bonusPoints Int          @default(10)
+  createdById String
+  groupId     String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  createdBy   User         @relation("CreatedTasks", fields: [createdById], references: [id], onDelete: Cascade)
+  group       Group?       @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  submissions Submission[]
+}
+
+model Submission {
+  id                   String           @id @default(cuid())
+  taskId               String
+  submittedById        String
+  groupId              String?
+  fileUrl              String
+  fileName             String
+  fileType             String
+  caption              String?
+  status               SubmissionStatus @default(PENDING)
+  requiredVerifications Int            @default(2)
+  pointsAwarded        Int              @default(0)
+  verifiedAt           DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  task                 Task             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  submittedBy          User             @relation(fields: [submittedById], references: [id], onDelete: Cascade)
+  group                Group?           @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  verifications        Verification[]
+  reactions            Reaction[]
+}
+
+model Verification {
+  id           String     @id @default(cuid())
+  submissionId String
+  verifiedById String
+  isApproved   Boolean    @default(true)
+  comment      String?
+  reaction     String?
+  createdAt    DateTime   @default(now())
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  verifiedBy   User       @relation(fields: [verifiedById], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, verifiedById])
+}
+
+model Reaction {
+  id           String     @id @default(cuid())
+  submissionId String
+  userId       String
+  emoji        String
+  createdAt    DateTime   @default(now())
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, userId])
+}
+
+model Reward {
+  id            String       @id @default(cuid())
+  title         String
+  description   String
+  partner       String
+  pointsCost    Int
+  discountLabel String
+  category      String
+  imageUrl      String?
+  featured      Boolean      @default(false)
+  stock         Int          @default(30)
+  createdAt     DateTime     @default(now())
+  redemptions   Redemption[]
+}
+
+model Redemption {
+  id        String   @id @default(cuid())
+  userId    String
+  rewardId  String
+  code      String   @unique
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reward    Reward   @relation(fields: [rewardId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
