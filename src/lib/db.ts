@@ -1,6 +1,6 @@
 import "server-only";
 
-import { mkdirSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -8,8 +8,9 @@ import bcrypt from "bcryptjs";
 import { addDays, subDays } from "date-fns";
 
 const dbDir = path.join(process.cwd(), ".data");
+const dbFile = path.join(dbDir, "lastmin.db");
 mkdirSync(dbDir, { recursive: true });
-const db = new DatabaseSync(path.join(dbDir, "lastmin.db"));
+const db = new DatabaseSync(dbFile);
 
 export type UserRecord = {
   id: string;
@@ -47,8 +48,11 @@ function run(sql: string, ...params: unknown[]) {
 }
 
 function init() {
+  const dbAlreadyExists = existsSync(dbFile);
+
   db.exec(`
     PRAGMA journal_mode = WAL;
+    PRAGMA busy_timeout = 5000;
 
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
@@ -184,6 +188,7 @@ function init() {
 
   const existing = one<{ count: number }>("SELECT COUNT(*) as count FROM users");
   if ((existing?.count ?? 0) > 0) return;
+  if (dbAlreadyExists) return;
 
   try {
     seed();
@@ -198,15 +203,15 @@ function init() {
 function seed() {
   const timestamp = now();
   const passwordHash = bcrypt.hashSync("demo12345", 10);
-  const mayaId = id();
-  const niaId = id();
-  const liamId = id();
-  const ayandaId = id();
-  const groupId = id();
-  const task1 = id();
-  const task2 = id();
-  const task3 = id();
-  const submissionId = id();
+  const mayaId = "demo-maya";
+  const niaId = "demo-nia";
+  const liamId = "demo-liam";
+  const ayandaId = "demo-ayanda";
+  const groupId = "group-macro-hustle";
+  const task1 = "task-policy-brief";
+  const task2 = "task-stats-review";
+  const task3 = "task-methods-reflection";
+  const submissionId = "submission-methods-reflection";
 
   const insertUser = db.prepare(`
     INSERT INTO users (id, email, password_hash, name, avatar_url, bio, total_points, streak_count, longest_streak, last_active_at, created_at, updated_at)

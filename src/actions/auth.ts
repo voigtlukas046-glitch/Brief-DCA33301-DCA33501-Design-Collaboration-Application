@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createSession, hashPassword, verifyPassword } from "@/lib/auth";
+import { createSession, DEMO_EMAIL, DEMO_USER_ID, hashPassword, isDemoCredentials, verifyPassword } from "@/lib/auth";
 import { createUserAccount, getUserByEmail, touchUser } from "@/lib/db";
 
 export async function signUpAction(formData: FormData) {
@@ -31,6 +31,11 @@ export async function signUpAction(formData: FormData) {
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+
+  if (isDemoCredentials(email, password)) {
+    await createSession({ userId: DEMO_USER_ID, email: DEMO_EMAIL });
+    redirect("/app");
+  }
 
   const user = getUserByEmail(email);
 

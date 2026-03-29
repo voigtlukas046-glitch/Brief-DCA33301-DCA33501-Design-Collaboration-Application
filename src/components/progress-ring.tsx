@@ -31,7 +31,7 @@ export function ProgressRing({ value, total, label, sublabel }: ProgressRingProp
         <defs>
           <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FD9A4A" />
-            <stop offset="100%" stopColor="#193C52" />
+            <stop offset="100%" stopColor="#9DC1C5" />
           </linearGradient>
         </defs>
       </svg>

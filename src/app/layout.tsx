@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nunito, Sora } from "next/font/google";
+import { Lexend, Nunito } from "next/font/google";
 import "./globals.css";
 
 const bodyFont = Nunito({
@@ -7,7 +7,7 @@ const bodyFont = Nunito({
   subsets: ["latin"],
 });
 
-const headingFont = Sora({
+const headingFont = Lexend({
   variable: "--font-heading",
   subsets: ["latin"],
 });

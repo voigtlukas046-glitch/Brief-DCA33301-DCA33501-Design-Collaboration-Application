@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bell, Flame, Sparkles } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
+import { BrandLogo } from "@/components/brand-logo";
 import { initials } from "@/lib/utils";
 
 export function AppShell({
@@ -17,14 +18,14 @@ export function AppShell({
 }) {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-[radial-gradient(circle_at_top,_rgba(253,154,74,0.18),_transparent_38%),linear-gradient(180deg,#fffdf9_0%,#f6f9fb_100%)] pb-24 shadow-[0_30px_80px_rgba(25,60,82,0.16)]">
-      <header className="sticky top-0 z-20 border-b border-white/50 bg-white/65 px-5 pb-4 pt-6 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-white/50 bg-white/72 px-5 pb-4 pt-6 backdrop-blur-xl">
         <div className="mb-4 flex items-center justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-slate-500">LAST MIN.</p>
-            <h1 className="font-heading text-xl font-black text-slate-900">Keep the streak alive</h1>
+          <div className="space-y-2">
+            <BrandLogo compact className="nav-brand rounded-[24px]" />
+            <p className="pl-1 text-sm font-semibold text-slate-500">Keep the streak alive</p>
           </div>
           <div className="flex items-center gap-2">
-            <Link href="/app/settings" className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-600 shadow-soft">
+            <Link href="/app/settings" className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(157,193,197,0.18)] text-slate-700 shadow-soft">
               <Bell className="h-4 w-4" />
             </Link>
             <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-slate-900 text-sm font-bold text-white shadow-lg">

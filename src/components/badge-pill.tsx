@@ -11,10 +11,10 @@ export function BadgePill({
     <span
       className={cn(
         "inline-flex rounded-full px-3 py-1 text-[11px] font-semibold",
-        tone === "accent" && "bg-[#FD9A4A]/15 text-[#af5c17]",
-        tone === "danger" && "bg-rose-100 text-rose-700",
-        tone === "calm" && "bg-[#9DC1C5]/20 text-[#285e66]",
-        tone === "default" && "bg-slate-100 text-slate-600"
+        tone === "accent" && "bg-[#FD9A4A]/16 text-[#a95714]",
+        tone === "danger" && "bg-[#fff0ef] text-[#bf4d4d]",
+        tone === "calm" && "bg-[#9DC1C5]/24 text-[#285e66]",
+        tone === "default" && "bg-[#193C52]/7 text-[#193C52]/72"
       )}
     >
       {children}

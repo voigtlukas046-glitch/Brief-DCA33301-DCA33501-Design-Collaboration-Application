@@ -19,7 +19,7 @@ export function PointsChart({
           </defs>
           <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#6b7b87", fontSize: 11 }} />
           <Tooltip cursor={false} />
-          <Area type="monotone" dataKey="points" stroke="#193C52" strokeWidth={3} fill="url(#pointsFill)" />
+          <Area type="monotone" dataKey="points" stroke="#FD9A4A" strokeWidth={3} fill="url(#pointsFill)" />
         </AreaChart>
       </ResponsiveContainer>
     </div>
